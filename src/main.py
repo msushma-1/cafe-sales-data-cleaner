@@ -73,7 +73,58 @@ def profile_missing_percentage(rows, missing_counts):
 result = profile_missing_percentage(rows, missing_counts)
 print(result)
 
+# Find minimum and maximum numerical values
 
+def profile_numeric_ranges(rows): # receives the entire dataset as rows
+    numeric_columns = ["Quantity", "Price Per Unit", "Total Spent"] # selecting 3 numerical columns for the task
+    value_ranges = {} # Empty dictionary will store final min and max values
+    for column in numeric_columns: # one column at a time
+        numeric_values = [] # valid numbers from the current column.
+        for row in rows:
+            value = row.get(column,"").strip() # here column will be Quantity, Price Per unit and Total Spent
+            if value in["", "ERROR", "UNKNOWN"]:
+                continue
+            try:
+                number = float(value)
+            except ValueError:  # Handle a failed conversion
+                continue
+            numeric_values.append(number) # adds each successfully converted number to the list.
+        if numeric_values:
+            min_values = min(numeric_values)
+            max_values = max(numeric_values)
+        else:
+            min_value = None
+            max_value = None
+        value_ranges[column] = {
+            "min": min_values,
+            "max": max_values
 
+        }
+    return value_ranges
+result = profile_numeric_ranges(rows)
+print(result)
 
-#{Transation ID: }
+# Result : {'Quantity': {'min': 1.0, 'max': 5.0}, 'Price Per Unit': {'min': 1.0, 'max': 5.0}, 'Total Spent': {'min': 1.0, 'max': 25.0}}
+
+# Counting ERROR and UNKNOWN values
+def profile_invalid_values(row):
+    invalid_counts={}
+    columns = row[0].keys() # Extract all the column names from first row
+    for column in columns:
+        error_count = 0
+        unknown_count = 0
+        for row in rows:
+            value = row.get(column, "").strip() #Extracting the current column's value
+            if value == "ERROR":
+                error_count +=1
+            elif value == "UNKNOWN":
+                unknown_count += 1
+        invalid_counts[column]= {
+            "ERROR":error_count,
+            "UNKNOWN":unknown_count
+        }
+    return invalid_counts
+result = profile_invalid_values(rows)
+print(result)
+
+# {'Transaction ID': {'ERROR': 0, 'UNKNOWN': 0}, 'Item': {'ERROR': 292, 'UNKNOWN': 344}, 'Quantity': {'ERROR': 170, 'UNKNOWN': 171}, 'Price Per Unit': {'ERROR': 190, 'UNKNOWN': 164}, 'Total Spent': {'ERROR': 164, 'UNKNOWN': 165}, 'Payment Method': {'ERROR': 306, 'UNKNOWN': 293}, 'Location': {'ERROR': 358, 'UNKNOWN': 338}, 'Transaction Date': {'ERROR': 142, 'UNKNOWN': 159}}
