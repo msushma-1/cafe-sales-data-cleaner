@@ -128,3 +128,33 @@ result = profile_invalid_values(rows)
 print(result)
 
 # {'Transaction ID': {'ERROR': 0, 'UNKNOWN': 0}, 'Item': {'ERROR': 292, 'UNKNOWN': 344}, 'Quantity': {'ERROR': 170, 'UNKNOWN': 171}, 'Price Per Unit': {'ERROR': 190, 'UNKNOWN': 164}, 'Total Spent': {'ERROR': 164, 'UNKNOWN': 165}, 'Payment Method': {'ERROR': 306, 'UNKNOWN': 293}, 'Location': {'ERROR': 358, 'UNKNOWN': 338}, 'Transaction Date': {'ERROR': 142, 'UNKNOWN': 159}}
+
+
+# Identifying duplicate transactions
+
+def profile_duplicates(rows):
+    seen_ids = set() # Store all valid IDs encountered so far
+    duplicate_ids = set() # Store IDs that appear more than once
+    duplicate_count = 0 # 	Counts repeated transaction IDs after their first occurrence
+    invalid_id_count = 0 # Counts empty, ERROR and UNKNOWN transaction IDs
+    for row in rows:
+        transaction_id = row.get("Transaction ID","").strip()
+        # Skip invalid transaction IDs
+        if transaction_id.upper() in ["","ERROR","UNKNOWN"]:
+            invalid_id_count += 1
+            continue
+        # Check whether the ID already exists
+        if transaction_id in seen_ids:
+            duplicate_count += 1
+            duplicate_ids.add(transaction_id)
+        else:
+            seen_ids.add(transaction_id)
+    return {
+        "duplicate_count": duplicate_count,
+        "duplicate_ids": duplicate_ids,
+        "invalid_id_count": invalid_id_count
+    }
+result = profile_duplicates(rows)
+print(result)
+# {'duplicate_count': 0, 'duplicate_ids': set(), 'invalid_id_count': 0}
+
